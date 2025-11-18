@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Test</title>
+</head>
+<body>
+    <h1>QR Code Test</h1>
+    <input type="email" id="email" placeholder="Email" value="test@example.com">
+    <button onclick="testQR()">Generate QR</button>
+    <div id="result"></div>
+    <div id="qr-container"></div>
+
+    <script>
+        async function testQR() {
+            const email = document.getElementById('email').value;
+            const resultDiv = document.getElementById('result');
+            const qrContainer = document.getElementById('qr-container');
+            
+            try {
+                console.log('Sending request for email:', email);
+                
+                const response = await fetch('http://localhost:3001/api/totp/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+                
+                console.log('Response status:', response.status);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                console.log('Response data:', data);
+                
+                if (data.qr) {
+                    qrContainer.innerHTML = `<img src="${data.qr}" alt="QR Code" width="200">`;
+                    resultDiv.innerHTML = '<p style="color: green;">✅ QR Code generated successfully!</p>';
+                } else {
+                    resultDiv.innerHTML = '<p style="color: red;">❌ No QR code in response</p>';
+                }
+                
+            } catch (error) {
+                console.error('Error:', error);
+                resultDiv.innerHTML = `<p style="color: red;">❌ Error: ${error.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
